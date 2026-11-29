@@ -1,68 +1,63 @@
-{/* const matieres = ['HTML', 'CSS', 'JavaScript', 'PHP'];
+/* ============================================================
+   APP.JS — Ma liste de tâches
+   ============================================================ */
 
-const profil = {
-    nom: 'Orochi',
-    age: 23,
-    filiere: 'Informatique'
-};
-document.getElementById('btnCouleur').addEventListener('click', function() {
-    document.body.style.backgroundColor = '#ffeaa7';
-});
+const champ = document.getElementById('champTache');   // le champ de saisie
+const bouton = document.getElementById('btnAjouter'); // le bouton « Ajouter »
+const liste = document.getElementById('listeTaches');  // la liste <ul>
 
-const liste = document.getElementById('liste-matieres');
-for (const matiere of matieres) {
-    const li = document.createElement('li');
-    li.textContent = matiere;
-    liste.appendChild(li);
+
+const CLE_STOCKAGE = 'taches';   // la clé utilisée dans localStorage (constante)
+let taches = [];
+
+/* ============================================================
+   2. FONCTIONS
+   ============================================================ */
+// Sauvegarde le tableau dans localStorage
+function sauvegarderTaches() {
+   localStorage.setItem(CLE_STOCKAGE, JSON.stringify(taches));
 }
 
-const profilList = document.getElementById('profil');
-for (const key in profil) {
-    const li = document.createElement('li');
-    li.textContent = `${key}: ${profil[key]}`;
-    profilList.appendChild(li);
-}*/
-/*Bouton « Réinitialiser » */
-/*
-document.getElementById('resetCouleur').addEventListener('click', () => {
-    document.body.style.backgroundColor = '#f0f4f8';
-});
+// Charge les tâches sauvegardées (ou [] s'il n'y en a pas)
+function chargerTaches() {
+    const donnees = localStorage.getItem(CLE_STOCKAGE);
+    return donnees ? JSON.parse(donnees) : [];
+}
 
-*/}
-//champ de saisie
-const champ = document.getElementById('champTache');
-//bouton d'ajout
-const bouton = document.getElementById('btnAjouter');
-//liste des tâches
-const liste = document.getElementById('listeTaches');
+// Reconstruit toute la liste <ul> à partir du tableau `taches`
+function afficherTaches() {
+    liste.innerHTML = '';        // vide la liste
+    for (const tache of taches) {
+        // crée un <li> avec tache.textContent
+        const li = document.createElement('li');
+         li.textContent = tache;
+        // attache le clic pour basculer 'termine'
+        li.addEventListener('click', () => {
+            li.classList.toggle('termine');
+        });
+        // liste.appendChild(li)
+        liste.appendChild(li);
+    }
+}
 
-;
-
-bouton.addEventListener('click', () => {
-    // 1. Récupérer le texte tapé
-    if(champ.value.trim() === '') {
+function ajouterTache() {
+   const texte = champ.value.trim();
+    if (texte === '') {
         alert('Veuillez entrer une tâche.');
         return;
-    }else {
-        const texte = champ.value;
-        // 2. Créer un <li>
-        const li = document.createElement('li');
-
-        
-
-        // 3. Mettre le texte dedans
-        li.textContent = texte;
-
-        li.addEventListener('click', () => {
-            li.classList.toggle('termine');   // ajoute/retire la classe 'termine'
-        });
-        
-        // 4. Ajouter le <li> à la liste
-        liste.appendChild(li);
-
-        // 5. Vider le champ pour la prochaine tâche
-        champ.value = '';
     }
-    
-});
+    taches.push(texte);          // 1. ajouter au tableau
+    sauvegarderTaches();         // 2. sauvegarder
+    afficherTaches();            // 3. reconstruire l'affichage
+    champ.value = '';
 
+}
+
+/* ============================================================
+   3. ÉCOUTEURS D'ÉVÉNEMENTS
+   ============================================================ */
+
+bouton.addEventListener('click', ajouterTache);
+
+taches = chargerTaches();   // charge les tâches sauvegardées
+afficherTaches();
