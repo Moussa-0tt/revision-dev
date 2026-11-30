@@ -2,55 +2,73 @@
    APP.JS — Ma liste de tâches
    ============================================================ */
 
-const champ = document.getElementById('champTache');   // le champ de saisie
-const bouton = document.getElementById('btnAjouter'); // le bouton « Ajouter »
-const liste = document.getElementById('listeTaches');  // la liste <ul>
+// Référence vers les champs et éléments HTML.
+const champ = document.getElementById('champTache');
+const bouton = document.getElementById('btnAjouter');
+const liste = document.getElementById('listeTaches');
 
 
-const CLE_STOCKAGE = 'taches';   // la clé utilisée dans localStorage (constante)
+const CLE_STOCKAGE = 'taches';
 let taches = [];
 
 /* ============================================================
    2. FONCTIONS
    ============================================================ */
-// Sauvegarde le tableau dans localStorage
+
+// Sauvegarde toutes les tâches dans le localStorage au format JSON.
 function sauvegarderTaches() {
    localStorage.setItem(CLE_STOCKAGE, JSON.stringify(taches));
 }
 
-// Charge les tâches sauvegardées (ou [] s'il n'y en a pas)
+// Charge les tâches enregistrées, ou retourne un tableau vide si aucune n'existe.
 function chargerTaches() {
     const donnees = localStorage.getItem(CLE_STOCKAGE);
     return donnees ? JSON.parse(donnees) : [];
 }
 
-// Reconstruit toute la liste <ul> à partir du tableau `taches`
+// Reconstruit entièrement la liste <ul> à partir du tableau « taches ».
 function afficherTaches() {
-    liste.innerHTML = '';        // vide la liste
+    // Supprime tous les éléments actuellement affichés dans la liste.
+    liste.innerHTML = '';
+
+    // Parcourt chaque tâche pour créer son élément HTML.
     for (const tache of taches) {
-        // crée un <li> avec tache.textContent
         const li = document.createElement('li');
-         li.textContent = tache;
-        // attache le clic pour basculer 'termine'
+
+        // Affiche le texte de la tâche dans l'élément <li>.
+        li.textContent = tache.texte;
+
+        // Ajoute une classe CSS si la tâche est terminée.
+        if (tache.fait) {
+            li.classList.add('termine');
+         }
+
+        // Inverse l'état terminé/non terminé lorsqu'on clique sur la tâche.
         li.addEventListener('click', () => {
-            li.classList.toggle('termine');
+            tache.fait = !tache.fait;
+            sauvegarderTaches();
+            afficherTaches();
         });
-        // liste.appendChild(li)
+
+        // Ajoute l'élément créé à la liste HTML.
         liste.appendChild(li);
     }
 }
 
+// Ajoute une nouvelle tâche à partir du texte saisi par l'utilisateur.
 function ajouterTache() {
-   const texte = champ.value.trim();
+    const texte = champ.value.trim();
+
     if (texte === '') {
         alert('Veuillez entrer une tâche.');
         return;
     }
-    taches.push(texte);          // 1. ajouter au tableau
-    sauvegarderTaches();         // 2. sauvegarder
-    afficherTaches();            // 3. reconstruire l'affichage
-    champ.value = '';
 
+    // Ajoute la nouvelle tâche au tableau avec l'état « non terminée ».
+    taches.push({ texte, fait: false });
+    sauvegarderTaches();
+    afficherTaches();
+    champ.value = '';
 }
 
 /* ============================================================
@@ -58,6 +76,5 @@ function ajouterTache() {
    ============================================================ */
 
 bouton.addEventListener('click', ajouterTache);
-
-taches = chargerTaches();   // charge les tâches sauvegardées
+taches = chargerTaches();
 afficherTaches();
