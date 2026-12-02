@@ -1,0 +1,6 @@
+# Base de données SQLite (donnée, pas du code — à recréer via php init_db.php)
+php/revision.db
+
+# Fichiers temporaires
+*.tmp
+*.log

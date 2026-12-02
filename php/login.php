@@ -1,20 +1,32 @@
 <?php
-session_start();   // TOUJOURS en premier
+session_start();
 
-// Si le formulaire a été envoyé :
-if ($_SERVER['REQUEST_METHOD'] === 'POST') 
-    {
-        $nom = $_POST['nom'] ?? '';
-        $motDePasse = $_POST['mot_de_passe'] ?? '';
+// 1. Connexion à la base
+$pdo = new PDO('sqlite:revision.db');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        // Vérification (pour l'instant, codée en dur — plus tard en base de données)
-        if ($nom === 'orochi' && $motDePasse === 'secret') {
-            $_SESSION['utilisateur'] = $nom;
-            echo "<p>✅ Bienvenue, $nom !</p>";
-        } else {
-            echo "<p>❌ Identifiants incorrects.</p>";
-        }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nom = $_POST['nom'] ?? '';
+    $motDePasse = $_POST['mot_de_passe'] ?? '';
+
+    // 2. Chercher l'utilisateur dans la base
+    $stmt = $pdo->prepare("SELECT * FROM utilisateurs WHERE nom = :nom");
+    $stmt->execute([':nom' => $nom]);
+    $utilisateur = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    // 3. Vérifier : l'utilisateur existe ET le mot de passe correspond
+    if ($utilisateur && password_verify($motDePasse, $utilisateur['mot_de_passe'])) {
+        $_SESSION['utilisateur'] = $utilisateur['nom'];
+        echo "<p>✅ Bienvenue, " . htmlspecialchars($utilisateur['nom']) . " !</p>";
+    } else {
+        echo "<p>❌ Identifiants incorrects.</p>";
     }
+}
+// Si l'utilisateur est déjà connecté, on le redirige vers accueil.php
+if (isset($_SESSION['utilisateur'])) {
+    header('Location: accueil.php');
+    exit;   // toujours exit après un header('Location')
+}
 ?>
 
 
